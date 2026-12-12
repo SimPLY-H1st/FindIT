@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="FindIT - Smart Recovery — a smart campus lost and found board with private Smart Match.">
+  <meta name="theme-color" id="theme-color" content="#F4FBFF">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("findit.theme.v1") || "system";
+        var dark = saved === "dark" ||
+          (saved === "system" &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        var meta = document.getElementById("theme-color");
+        if (meta) meta.setAttribute("content", dark ? "#000D21" : "#F4FBFF");
+      } catch (error) {
+        document.documentElement.dataset.theme = "light";
+      }
+    })();
+  </script>
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="FindIT">
+  <title>FindIT - Smart Recovery</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- ============================================================
+       Original FindIT icon sprite — drawn for this app, no icon
+       library or external request needed.
+       ============================================================ -->
+  <svg class="svg-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <defs>
+      <symbol id="i-logo" viewBox="0 0 48 48">
+        <path d="M24 2.2C14.7 2.2 7.1 9.8 7.1 19.1c0 12.5 16.9 26.7 16.9 26.7S40.9 31.6 40.9 19.1C40.9 9.8 33.3 2.2 24 2.2Z" fill="#00A0F0"/>
+        <path d="M24 2.2c-9.3 0-16.9 7.6-16.9 16.9 0 6.1 4.1 12.2 8.7 17.5-2.1-4.8-3.4-9.8-3.4-14.6 0-8.1 5.1-15 12.3-16.9-.2 0-.5-.1-.7-.1Z" fill="#0E78BB" opacity=".6"/>
+        <circle cx="24" cy="18.4" r="9.3" fill="#F4FBFF"/>
+        <circle cx="22.9" cy="15.9" r="3.1" fill="#0E78BB"/>
+        <path d="M17.8 24.8c.5-2.6 2.7-4.3 5.1-4.3s4.6 1.7 5.1 4.3" fill="#0E78BB"/>
+        <circle cx="30.5" cy="24.1" r="4.7" fill="#F4FBFF"/>
+        <circle cx="30.5" cy="24.1" r="2.7" fill="none" stroke="#00A0F0" stroke-width="1.9"/>
+        <path d="m32.8 26.4 3.2 3.2" stroke="#00A0F0" stroke-width="2.2" stroke-linecap="round"/>
+      </symbol>
+
+      <symbol id="i-dashboard" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/>
+          <rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/>
+          <rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/>
+          <rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/>
+        </g>
+      </symbol>
+
+      <symbol id="i-list" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 6h11M9 12h11M9 18h11"/>
+          <circle cx="4.4" cy="6" r="1.1" fill="currentColor" stroke="none"/>
+          <circle cx="4.4" cy="12" r="1.1" fill="currentColor" stroke="none"/>
+          <circle cx="4.4" cy="18" r="1.1" fill="currentColor" stroke="none"/>
+        </g>
+      </symbol>
+
+      <symbol id="i-plus" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="8.6"/>
+          <path d="M12 8v8M8 12h8"/>
+        </g>
+      </symbol>
+
+      <symbol id="i-match" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="10.6" cy="10.6" r="6.2"/>
+          <path d="m15.2 15.2 4.1 4.1"/>
+          <path d="M10.6 7.3v2.1M9.5 8.4h2.2"/>
+        </g>
+      </symbol>
+
+      <symbol id="i-settings" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3.1"/>
+          <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.1 2.1-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-3v-.2a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L6.6 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H5.2v-3h.2a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L6.6 8l2.1-2.1.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.6v-.2h3v.2a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L20 8l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v3h-.2a1.7 1.7 0 0 0-1.6 1Z"/>
+        </g>
+      </symbol>
+
+      <symbol id="i-sun" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4.2"/>
+          <path d="M12 2.6v2.1M12 19.3v2.1M2.6 12h2.1M19.3 12h2.1M5.4 5.4l1.5 1.5M17.1 17.1l1.5 1.5M18.6 5.4l-1.5 1.5M6.9 17.1l-1.5 1.5"/>
+        </g>
+      </symbol>
+
+      <symbol id="i-moon" viewBox="0 0 24 24">
+        <path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.4 8.4 0 1 0 10.8 10.8Z"
+          fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+
+      <symbol id="i-monitor" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3.2" y="4.4" width="17.6" height="12.4" rx="2.2"/>
+          <path d="M9 20.2h6M12 16.8v3.4"/>
+        </g>
+      </symbol>
+
+      <symbol id="i-qr" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3.2" y="3.2" width="6.4" height="6.4" rx="1.1"/>
+          <rect x="14.4" y="3.2" width="6.4" height="6.4" rx="1.1"/>
+          <rect x="3.2" y="14.4" width="6.4" height="6.4" rx="1.1"/>
+          <path d="M14.4 14.4h2.4v2.4h-2.4zM18.6 18.6h2.2v2.2h-2.2zM14.4 18.6h1.3M19.2 14.4h1.6"/>
+        </g>
+      </symbol>
+
+      <symbol id="i-copy" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="8.6" y="8.6" width="11.8" height="11.8" rx="2.2"/>
+          <path d="M15.4 8.6V6.4a2.2 2.2 0 0 0-2.2-2.2H6.4a2.2 2.2 0 0 0-2.2 2.2v6.8a2.2 2.2 0 0 0 2.2 2.2h2.2"/>
+        </g>
+      </symbol>
+
+      <symbol id="i-search" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="10.8" cy="10.8" r="6.6"/>
+          <path d="m15.6 15.6 4.2 4.2"/>
+        </g>
+      </symbol>
+
+      <symbol id="i-pin" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 10.2c0 5.6-8 11.8-8 11.8S4 15.8 4 10.2a8 8 0 1 1 16 0Z"/>
+          <circle cx="12" cy="10" r="2.7"/>
+        </g>
+      </symbol>
+
+      <symbol id="i-calendar" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/>
+          <path d="M7.5 3v4M16.5 3v4M3.5 9.5h17M8 13h.01M12 13h.01M16 13h.01M8 16.6h.01M12 16.6h.01"/>
+        </g>
+      </symbol>
+
+      <symbol id="i-upload" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 16V4.8M7.4 9.4 12 4.8l4.6 4.6"/>
+          <path d="M4.5 14.5v3.2A2.3 2.3 0 0 0 6.8 20h10.4a2.3 2.3 0 0 0 2.3-2.3v-3.2"/>
+        </g>
+      </symbol>
+
+      <symbol id="i-clipboard" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="5" y="4.5" width="14" height="16" rx="2.6"/>
+          <path d="M9 4.5V3.6A1.6 1.6 0 0 1 10.6 2h2.8A1.6 1.6 0 0 1 15 3.6v.9"/>
+          <path d="M9 10h6M9 13.5h6M9 17h3.5"/>
+        </g>
+      </symbol>
+
+      <symbol id="i-package" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m12 3 8 4.2v9.6L12 21l-8-4.2V7.2L12 3Z"/>
+          <path d="m4.4 7.4 7.6 4 7.6-4M12 11.4V21M8 5.1l8 4.2"/>
+        </g>
+      </symbol>
+
+      <symbol id="i-user" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="8.3" r="3.6"/>
+          <path d="M4.8 20.2c.6-3.6 3.5-5.8 7.2-5.8s6.6 2.2 7.2 5.8"/>
+        </g>
+      </symbol>
+
+      <symbol id="i-bell" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18.4 9.6a6.4 6.4 0 1 0-12.8 0c0 5-2.1 6.5-2.1 6.5h17s-2.1-1.5-2.1-6.5Z"/>
+          <path d="M9.6 19.1a2.6 2.6 0 0 0 4.8 0"/>
+        </g>
+      </symbol>
+
+      <symbol id="i-chart" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 20V10M9.3 20V5M14.7 20v-7M20 20V7.5"/>
+          <path d="M2.8 20h18.4"/>
+        </g>
+      </symbol>
+
+      <symbol id="i-sparkles" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m10 3 1.5 4.1L15.6 8.6l-4.1 1.5L10 14.2 8.5 10.1 4.4 8.6l4.1-1.5L10 3Z"/>
+          <path d="m18 14 .9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9.9-2.4Z"/>
+        </g>
+      </symbol>
+
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="m5 12.5 4.3 4.3L19 6.9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+
+      <symbol id="i-bolt" viewBox="0 0 24 24">
+        <path d="M13.3 2.4 5.4 13.3h4.9l-1.2 8.3 8.5-11.6h-5.1l.8-7.6Z" fill="currentColor"/>
+      </symbol>
+
+      <symbol id="i-bottle" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9.4 3.2h5.2"/>
+          <path d="M10.4 3.2v2.5c0 .9-.4 1.5-1 2.1-1 .9-1.6 2.2-1.6 3.7v7.4a2.1 2.1 0 0 0 2.1 2.1h4.2a2.1 2.1 0 0 0 2.1-2.1v-7.4c0-1.5-.6-2.8-1.6-3.7-.6-.6-1-1.2-1-2.1V3.2"/>
+          <path d="M8 12.6h8"/>
+        </g>
+      </symbol>
+
+      <symbol id="i-arrow-right" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4.5 12h15M14 6.5l5.5 5.5-5.5 5.5"/>
+        </g>
+      </symbol>
+
+      <symbol id="i-menu" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <path d="M4 7h16M4 12h16M4 17h11"/>
+        </g>
+      </symbol>
+
+      <symbol id="i-close" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="m6 6 12 12M18 6 6 18"/>
+        </g>
+      </symbol>
+
+      <symbol id="i-camera" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4.5 7.5h2.2l1.4-2h7.8l1.4 2h2.2A1.5 1.5 0 0 1 21 9v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18V9a1.5 1.5 0 0 1 1.5-1.5Z"/>
+          <circle cx="12" cy="13" r="3.4"/>
+        </g>
+      </symbol>
+
+      <symbol id="i-image" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3.5" y="4.5" width="17" height="15" rx="2.4"/>
+          <circle cx="9" cy="9.5" r="1.6"/>
+          <path d="m5.5 17 4.4-4.4 3.1 3.1 2.1-2.1 3.4 3.4"/>
+        </g>
+      </symbol>
+
+      <symbol id="i-refresh" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 11a8 8 0 0 0-13.6-5.2L4 8"/>
+          <path d="M4 4v4h4M4 13a8 8 0 0 0 13.6 5.2L20 16"/>
+          <path d="M20 20v-4h-4"/>
+        </g>
+      </symbol>
+
+      <symbol id="i-trash" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4.5 7h15M9.5 7V5.3A1.3 1.3 0 0 1 10.8 4h2.4a1.3 1.3 0 0 1 1.3 1.3V7M6.5 7l.8 12a1.6 1.6 0 0 0 1.6 1.5h6.2a1.6 1.6 0 0 0 1.6-1.5l.8-12"/>
+          <path d="M10 11v5.5M14 11v5.5"/>
+        </g>
+      </symbol>
+
+      <symbol id="i-install" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/>
+          <path d="M5 19h14"/>
+        </g>
+      </symbol>
+
+      <symbol id="i-shield" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3.2 19 6v5.3c0 4.6-2.9 7.9-7 9.5-4.1-1.6-7-4.9-7-9.5V6l7-2.8Z"/>
+          <path d="m9 12 2 2 4-4.2"/>
+        </g>
+      </symbol>
+
+      <!-- category icons -->
+      <symbol id="i-art" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3.2a8.8 8.8 0 1 0 0 17.6h.6a1.8 1.8 0 0 0 0-3.6h-.9a1.8 1.8 0 0 1 0-3.6h3.1A5.9 5.9 0 0 0 20.7 8c0-2.7-3.9-4.8-8.7-4.8Z"/>
+          <circle cx="8" cy="9" r="1" fill="currentColor" stroke="none"/>
+          <circle cx="12" cy="6.9" r="1" fill="currentColor" stroke="none"/>
+          <circle cx="16.2" cy="8.6" r="1" fill="currentColor" stroke="none"/>
+        </g>
+      </symbol>
+
+      <symbol id="i-bag" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 8.5h14l1 11.2a1.5 1.5 0 0 1-1.5 1.6h-13A1.5 1.5 0 0 1 4 19.7L5 8.5Z"/>
+          <path d="M8.5 9V6.8a3.5 3.5 0 0 1 7 0V9"/>
+        </g>
+      </symbol>
+
+      <symbol id="i-book" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 5.2A2.2 2.2 0 0 1 6.2 3H11a2 2 0 0 1 2 2v16a2 2 0 0 0-2-2H6.2A2.2 2.2 0 0 1 4 16.8V5.2Z"/>
+          <path d="M20 5.2A2.2 2.2 0 0 0 17.8 3H13v18a2 2 0 0 1 2-2h2.8a2.2 2.2 0 0 0 2.2-2.2V5.2Z"/>
+        </g>
+      </symbol>
+
+      <symbol id="i-shirt" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m8.5 4-4.8 2.5 1.6 4L7 9.7V20h10V9.7l1.7.8 1.6-4L15.5 4a4.6 4.6 0 0 1-7 0Z"/>
+        </g>
+      </symbol>
+
+      <symbol id="i-phone" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/>
+          <path d="M10 5h4M11 18.6h2"/>
+        </g>
+      </symbol>
+
+      <symbol id="i-music" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9.5 18V6.6l9-2v11.2"/>
+          <ellipse cx="6.6" cy="18.2" rx="2.9" ry="2.2"/>
+          <ellipse cx="15.6" cy="15.8" rx="2.9" ry="2.2"/>
+        </g>
+      </symbol>
+
+      <symbol id="i-heart" viewBox="0 0 24 24">
+        <path d="M12 20.3S3.8 15.6 3.8 9.6A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.2 2.9c0 6-8.2 10.7-8.2 10.7Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+
+      <symbol id="i-ball" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="8.7"/>
+          <path d="M12 3.3c2.7 3.2 2.7 14.2 0 17.4M4.4 8.2c3.8 1.2 11.4 1.2 15.2 0M4.4 15.8c3.8-1.2 11.4-1.2 15.2 0"/>
+        </g>
+      </symbol>
+
+      <symbol id="i-pencil" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 20l1-4.3L16.8 3.9a2.2 2.2 0 0 1 3.1 0l.2.2a2.2 2.2 0 0 1 0 3.1L8.3 19 4 20Z"/>
+          <path d="m14.8 5.9 3.3 3.3M4.9 15.7l3.4 3.4"/>
+        </g>
+      </symbol>
+
+      <symbol id="i-wallet" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 6.7A2.7 2.7 0 0 1 6.7 4h10.6A2.7 2.7 0 0 1 20 6.7v10.6a2.7 2.7 0 0 1-2.7 2.7H6.7A2.7 2.7 0 0 1 4 17.3V6.7Z"/>
+          <path d="M4 8h13.5A2.5 2.5 0 0 1 20 10.5v3A2.5 2.5 0 0 1 17.5 16H4"/>
+          <circle cx="16.4" cy="12" r="1.1" fill="currentColor" stroke="none"/>
+        </g>
+      </symbol>
+
+      <symbol id="i-file" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 3.5h8l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 5 20V5a1.5 1.5 0 0 1 1-1.5Z"/>
+          <path d="M14 3.7V8h4M8.5 12h7M8.5 15.5h7M8.5 19h4"/>
+        </g>
+      </symbol>
+
+      <symbol id="i-key" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="8.3" cy="15.7" r="4.3"/>
+          <path d="m11.4 12.6 8.3-8.3M16.3 7.7l2.2 2.2M13.7 10.3l2.2 2.2"/>
+        </g>
+      </symbol>
+
+      <symbol id="i-backpack" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7 9V7.2a5 5 0 0 1 10 0V9"/>
+          <path d="M5.5 8.5h13A1.5 1.5 0 0 1 20 10v9.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5V10a1.5 1.5 0 0 1 1.5-1.5Z"/>
+          <path d="M4 13h16M9.5 16.5h5"/>
+        </g>
+      </symbol>
+
+      <symbol id="i-headphones" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4.5 13.5v-1a7.5 7.5 0 0 1 15 0v1"/>
+          <rect x="3" y="13" width="4.2" height="7" rx="2"/>
+          <rect x="16.8" y="13" width="4.2" height="7" rx="2"/>
+        </g>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="app-shell">
+    <div class="sidebar-scrim" id="sidebar-scrim" aria-hidden="true"></div>
+
+    <aside class="sidebar" id="sidebar" aria-label="FindIT navigation">
+      <div class="brand">
+        <button class="brand-mark" type="button" data-view="dashboard" aria-label="FindIT dashboard">
+          <img class="logo-img" src="findit-logo-mark.png" alt="" width="42" height="42">
+        </button>
+        <span class="brand-text">
+          <strong>Find<span>IT</span></strong>
+          <small>by H1st</small>
+          <span class="brand-tagline">Lost something? FindIT</span>
+        </span>
+      </div>
+
+      <p class="menu-label">WORKSPACE</p>
+
+      <nav class="side-nav" aria-label="Main navigation">
+        <button class="nav-item active" type="button" data-view="dashboard" data-tooltip="Dashboard" title="Dashboard" aria-label="Dashboard">
+          <span class="nav-ico" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#i-dashboard"></use></svg></span>
+          <span class="nav-text">Dashboard</span>
+          <span class="nav-dot" aria-hidden="true"></span>
+        </button>
+        <button class="nav-item" type="button" data-view="reports" data-tooltip="All reports" title="All reports" aria-label="All reports">
+          <span class="nav-ico" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#i-list"></use></svg></span>
+          <span class="nav-text">All Reports</span>
+          <span class="nav-dot" aria-hidden="true"></span>
+        </button>
+        <button class="nav-item" type="button" data-view="new" data-tooltip="New report" title="New report" aria-label="New report">
+          <span class="nav-ico" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#i-plus"></use></svg></span>
+          <span class="nav-text">New Report</span>
+          <span class="nav-dot" aria-hidden="true"></span>
+        </button>
+        <button class="nav-item" type="button" data-view="match" data-tooltip="Smart matching" title="Smart matching" aria-label="Smart matching">
+          <span class="nav-ico" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#i-match"></use></svg></span>
+          <span class="nav-text">Smart Matching</span>
+          <span class="nav-dot" aria-hidden="true"></span>
+        </button>
+        <button class="nav-item" type="button" data-view="settings" data-tooltip="Personalise" title="Personalise" aria-label="Personalise">
+          <span class="nav-ico" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#i-settings"></use></svg></span>
+          <span class="nav-text">Personalise</span>
+          <span class="nav-dot" aria-hidden="true"></span>
+        </button>
+      </nav>
+
+      <div class="sidebar-tip">
+        <p class="tip-label"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sparkles"></use></svg> SMART MATCH</p>
+        <p class="text">Upload a photo and the board will look for a likely owner.</p>
+        <button class="tip-link" type="button" data-view="match">Try it now <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right"></use></svg></button>
+      </div>
+
+      <div class="sidebar-foot">
+        <button class="text-button" type="button" id="install-button" hidden>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-install"></use></svg>
+          <span>Install app</span>
+        </button>
+        <button class="text-button" type="button" id="admin-open" title="Admin">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-shield"></use></svg>
+          <span>Admin access</span>
+        </button>
+        <p class="version">v2.1 · FindIT by H1st</p>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <button class="sidebar-toggle" type="button" id="sidebar-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"></use></svg>
+        </button>
+
+        <div class="topbar-brand">
+          <img class="logo-img logo-light" src="findit-logo-mark-light.png" alt="" width="47" height="26">
+          <img class="logo-img logo-dark" src="findit-logo-mark-dark.png" alt="" width="47" height="26">
+          <div class="wordmark">
+            <strong>Find<span>IT</span></strong>
+            <small>by H1st</small>
+          </div>
+        </div>
+
+        <div class="topbar-divider" aria-hidden="true"></div>
+
+        <div class="page-heading">
+          <h1 id="page-title">Dashboard</h1>
+          <p id="page-subtitle">A quick look at what's moving on the board.</p>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="topbar-icon" type="button" data-view="reports" data-tooltip="All reports" aria-label="Open reports">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bell"></use></svg>
+            <span class="topbar-badge hidden" id="bell-count">0</span>
+          </button>
+          <button class="button primary topbar-cta" type="button" data-view="new">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"></use></svg>
+            <span>New report</span>
+          </button>
+        </div>
+      </header>
+
+      <div id="setup-banner" class="banner warning hidden">
+        Add your Supabase URL and anon key in <code>config.js</code> to connect the app.
+      </div>
+
+      <div id="offline-banner" class="banner hidden">
+        Offline — showing saved reports. New reports will upload when you reconnect.
+        <span id="pending-count"></span>
+      </div>
+
+      <main class="page-host">
+        <!-- Dashboard -->
+        <section id="view-dashboard" class="view">
+          <div class="dash">
+            <div class="dash-left">
+              <div class="stat-grid">
+                <article class="stat stat-open-card">
+                  <div class="stat-copy">
+                    <p class="stat-label">Open reports</p>
+                    <p class="stat-value" id="stat-open">0</p>
+                    <p class="stat-note" id="stat-total">of 0 reports</p>
+                    <button class="stat-link" type="button" data-view="reports">All reports <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right"></use></svg></button>
+                  </div>
+                  <svg class="stat-illustration" viewBox="0 0 72 72" aria-hidden="true">
+                    <rect x="18" y="12" width="38" height="48" rx="9" fill="rgba(0, 160, 240, .20)"/>
+                    <rect x="24" y="8" width="26" height="9" rx="4.5" fill="#00A0F0"/>
+                    <path d="M27 30h20M27 38h20M27 46h13" stroke="#00A0F0" stroke-width="3" stroke-linecap="round" opacity=".65"/>
+                    <circle cx="55" cy="53" r="12" fill="#00C8F5"/>
+                    <circle cx="55" cy="53" r="4.5" fill="none" stroke="#000D21" stroke-width="2.4"/>
+                    <path d="m58.5 56.5 4 4" stroke="#000D21" stroke-width="2.6" stroke-linecap="round"/>
+                    <circle cx="16" cy="20" r="3" fill="rgba(0, 200, 245, .45)"/>
+                    <circle cx="12" cy="27" r="1.7" fill="rgba(0, 200, 245, .28)"/>
+                  </svg>
+                </article>
+
+                <article class="stat stat-lost">
+                  <div class="stat-copy">
+                    <p class="stat-label">Lost items</p>
+                    <p class="stat-value" id="stat-lost">0</p>
+                    <p class="stat-note">Waiting to be found</p>
+                  </div>
+                  <svg class="stat-illustration" viewBox="0 0 72 72" aria-hidden="true">
+                    <path d="M46 10c-10 0-18 8-18 18 0 13.5 18 28 18 28s18-14.5 18-28c0-10-8-18-18-18Z" fill="rgba(0, 160, 240, .22)"/>
+                    <circle cx="46" cy="28" r="8.5" fill="#ABE3F4"/>
+                    <path d="M46 22.5v6.5M46 33.3v.2" stroke="#000D21" stroke-width="3.2" stroke-linecap="round"/>
+                    <path d="M12 55c7 0 8-9 16-8" fill="none" stroke="rgba(0, 160, 240, .55)" stroke-width="2.2" stroke-dasharray="2 6" stroke-linecap="round"/>
+                    <circle cx="12" cy="55" r="3" fill="#00A0F0"/>
+                  </svg>
+                </article>
+
+                <article class="stat stat-found">
+                  <div class="stat-copy">
+                    <p class="stat-label">Found items</p>
+                    <p class="stat-value" id="stat-found">0</p>
+                    <p class="stat-note">Ready to reunite</p>
+                  </div>
+                  <svg class="stat-illustration" viewBox="0 0 72 72" aria-hidden="true">
+                    <path d="m36 14 22 10.5v24L36 59 14 48.5v-24L36 14Z" fill="rgba(0, 200, 245, .20)"/>
+                    <path d="m14 24.5 22 10.2 22-10.2M36 34.7V59" fill="none" stroke="#00C8F5" stroke-width="2.4" stroke-linejoin="round"/>
+                    <path d="m25 19.3 22 10.4" stroke="#00C8F5" stroke-width="2.4" stroke-linecap="round"/>
+                    <circle cx="55" cy="51" r="11" fill="#00C8F5"/>
+                    <path d="m50.5 51 3 3 6.2-6.2" fill="none" stroke="#000D21" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </article>
+
+                <article class="stat stat-accuracy">
+                  <div class="stat-copy">
+                    <p class="stat-label">Reuniting accuracy</p>
+                    <p class="stat-value" id="stat-accuracy">—</p>
+                    <p class="stat-note" id="stat-accuracy-note">No reports yet</p>
+                  </div>
+                  <svg class="stat-illustration" viewBox="0 0 72 72" aria-hidden="true">
+                    <rect x="13" y="42" width="9" height="16" rx="3.5" fill="rgba(0, 160, 240, .35)"/>
+                    <rect x="27" y="33" width="9" height="25" rx="3.5" fill="#0E78BB"/>
+                    <rect x="41" y="24" width="9" height="34" rx="3.5" fill="#00A0F0"/>
+                    <path d="M15 24c7-6 14-8 24-5 6 1.6 10 5 16 3" fill="none" stroke="#00C8F5" stroke-width="2.6" stroke-linecap="round"/>
+                    <circle cx="56" cy="22" r="4" fill="#00C8F5"/>
+                    <path d="M56 10v3M56 31v3M44 22h3M65 22h3" stroke="rgba(0, 200, 245, .55)" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                </article>
+              </div>
+
+              <article class="card category-card">
+                <div class="card-head">
+                  <div>
+                    <h2>Items by category</h2>
+                    <p>Every report, grouped by the item reported</p>
+                  </div>
+                  <span class="live-chip"><span class="live-dot" aria-hidden="true"></span> Live data</span>
+                </div>
+
+                <div class="category-body">
+                  <div class="pie-body">
+                    <div id="category-donut" class="donut" role="img" aria-label="Reports by category">
+                      <div class="donut-hole">
+                        <strong id="donut-total">0</strong>
+                        <span>total reports</span>
+                      </div>
+                    </div>
+                    <div id="category-legend" class="legend" aria-label="Categories"></div>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <div class="dash-side">
+              <aside class="card recent-card" aria-label="Recent interactions">
+                <div class="card-head">
+                  <div>
+                    <h2>Recent interactions</h2>
+                    <p>Newest reports and their condition</p>
+                  </div>
+                  <span class="live-chip"><span class="live-dot" aria-hidden="true"></span> Live</span>
+                </div>
+                <div id="recent-list" class="recent-list"></div>
+                <button class="recent-note recent-view-all" type="button" data-view="reports">
+                  View every interaction
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+                </button>
+              </aside>
+
+              <section class="card smart-card" aria-labelledby="smart-card-title">
+                <div class="smart-copy">
+                  <h2 id="smart-card-title">Smart Match</h2>
+                  <span class="smart-badge">Exclusive</span>
+                  <p class="smart-text">Automatically pair lost &amp; found school items.</p>
+                  <button class="button secondary smart-cta" type="button" data-view="match">
+                    <svg class="icon smart-cta-bolt" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bolt"></use></svg>
+                    Try Smart Match
+                  </button>
+                </div>
+                <span class="smart-art" aria-hidden="true">
+                  <svg class="smart-art-svg" viewBox="0 0 220 170" fill="none">
+                    <circle cx="116" cy="86" r="61" stroke="rgba(0, 200, 245, .35)" stroke-width="1.6" stroke-dasharray="5 6"/>
+                    <path d="m197 26 2.2 6.3 6.3 2.2-6.3 2.2-2.2 6.3-2.2-6.3-6.3-2.2 6.3-2.2 2.2-6.3Z" fill="rgba(0, 200, 245, .28)"/>
+                    <path d="m39 116 1.5 4.4 4.4 1.5-4.4 1.5-1.5 4.4-1.5-4.4-4.4-1.5 4.4-1.5 1.5-4.4Z" fill="rgba(0, 200, 245, .18)"/>
+                    <g transform="rotate(-11 64 66)">
+                      <rect x="36" y="36" width="54" height="64" rx="7" fill="#0E78BB"/>
+                      <rect x="45" y="50" width="32" height="17" rx="4" fill="rgba(0, 160, 240, .16)"/>
+                      <path d="M36 42h-4M36 52h-4M36 62h-4M36 72h-4M36 82h-4" stroke="rgba(0, 160, 240, .35)" stroke-width="2.4" stroke-linecap="round"/>
+                    </g>
+                    <g transform="rotate(9 174 54)">
+                      <rect x="160" y="32" width="27" height="54" rx="9" fill="#00C8F5"/>
+                      <rect x="165" y="21" width="17" height="13" rx="4" fill="#00C8F5"/>
+                      <rect x="164" y="52" width="19" height="19" rx="4" fill="rgba(244, 251, 255, .55)" opacity=".75"/>
+                    </g>
+                    <circle cx="111" cy="78" r="19" fill="rgba(0, 160, 240, .16)" stroke="#00C8F5" stroke-width="4.6"/>
+                    <circle cx="111" cy="78" r="11" fill="rgba(0, 160, 240, .35)" opacity=".6"/>
+                    <path d="m124 91 15 15" stroke="#00C8F5" stroke-width="6.6" stroke-linecap="round"/>
+                    <g transform="rotate(-6 80 137)">
+                      <rect x="44" y="118" width="72" height="30" rx="11" fill="#0E78BB"/>
+                      <path d="M44 129h72" stroke="#023569" stroke-width="2.4"/>
+                      <path d="m96 120 10-13" stroke="#ABE3F4" stroke-width="5" stroke-linecap="round"/>
+                      <path d="m104 103 6-6 4.4 4.4-6 6Z" fill="#F4FBFF"/>
+                    </g>
+                    <g transform="rotate(10 177 124)">
+                      <rect x="155" y="99" width="44" height="55" rx="9" fill="#023569"/>
+                      <rect x="162" y="107" width="30" height="12" rx="3" fill="rgba(0, 160, 240, .16)"/>
+                      <circle cx="166" cy="129" r="3" fill="rgba(0, 160, 240, .35)"/>
+                      <circle cx="176" cy="129" r="3" fill="rgba(0, 160, 240, .35)"/>
+                      <circle cx="186" cy="129" r="3" fill="rgba(0, 160, 240, .35)"/>
+                      <circle cx="166" cy="139" r="3" fill="rgba(0, 160, 240, .35)"/>
+                      <circle cx="176" cy="139" r="3" fill="#F4FBFF"/>
+                      <circle cx="186" cy="139" r="3" fill="rgba(0, 160, 240, .35)"/>
+                    </g>
+                  </svg>
+                </span>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <!-- Reports -->
+        <section id="view-reports" class="view hidden">
+          <div class="toolbar">
+            <div class="search-wrap">
+              <svg class="icon search-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"></use></svg>
+              <input id="search-input" type="search" autocomplete="off"
+                placeholder="Search by item, place, description or contact…" aria-label="Search reports">
+            </div>
+            <div class="toolbar-right">
+              <select id="sort-select" aria-label="Sort reports">
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+                <option value="category">Category A–Z</option>
+              </select>
+              <button class="button secondary hidden" type="button" id="export-csv">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-upload"></use></svg>
+                Export CSV
+              </button>
+            </div>
+          </div>
+
+          <div class="filters">
+            <div class="segmented" id="type-filter" role="group" aria-label="Report type">
+              <button class="segment active" type="button" data-type="">All</button>
+              <button class="segment" type="button" data-type="Lost">Lost</button>
+              <button class="segment" type="button" data-type="Found">Found</button>
+            </div>
+            <select id="category-filter" aria-label="Filter by category">
+              <option value="">All categories</option>
+            </select>
+            <select id="subcategory-filter" aria-label="Filter by subcategory">
+              <option value="">All subcategories</option>
+            </select>
+            <span id="result-count" class="muted small"></span>
+          </div>
+
+          <div class="table-wrap card">
+            <table class="reports-table">
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Type</th>
+                  <th>Category</th>
+                  <th>Location</th>
+                  <th>Date lost/found</th>
+                  <th>Contact</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="reports-body"></tbody>
+            </table>
+            <div id="reports-empty" class="empty-state hidden">
+              No reports match those filters.
+            </div>
+          </div>
+        </section>
+
+        <!-- New report -->
+        <section id="view-new" class="view hidden">
+          <div class="card wizard-card">
+            <div class="wizard-head">
+              <div class="wizard-heading">
+                <span class="wizard-badge" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 24 24"><use href="#i-clipboard"></use></svg>
+                </span>
+                <div>
+                  <p class="eyebrow">SMART REPORT</p>
+                  <h2>Create a report</h2>
+                  <p>A few quick choices help us organise the report.</p>
+                </div>
+              </div>
+              <span class="wizard-step-count" id="wizard-step-count">Step 1 of 5</span>
+            </div>
+
+            <div class="wizard-progress" id="wizard-progress" aria-label="Report progress"></div>
+
+            <div class="wizard-footer wizard-footer-top">
+              <button class="button ghost" type="button" id="wizard-back">Back</button>
+              <span class="muted small" id="wizard-hint"></span>
+              <button class="button primary" type="button" id="wizard-next">
+                Next
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+              </button>
+            </div>
+
+            <p class="form-error wizard-error" id="wizard-error" role="alert"></p>
+
+            <div class="wizard-body" id="wizard-body"></div>
+          </div>
+        </section>
+
+        <!-- Smart match -->
+        <section id="view-match" class="view hidden">
+          <div class="match-layout">
+            <form class="card match-form" id="match-form">
+              <p class="eyebrow">SMART MATCHING</p>
+              <h2>Find a likely match</h2>
+              <p class="muted">
+                Compares category, subcategory, details and photo.
+                Photo matching runs securely online.
+              </p>
+
+              <div class="segmented" id="match-type" role="group" aria-label="Match report type">
+                <button class="segment active" type="button" data-type="Lost">I lost an item</button>
+                <button class="segment" type="button" data-type="Found">I found an item</button>
+              </div>
+
+              <label class="field">
+                <span class="field-label"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-package"></use></svg> Category</span>
+                <select id="match-category">
+                  <option value="">Choose a category</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span class="field-label"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bag"></use></svg> Subcategory</span>
+                <select id="match-subcategory">
+                  <option value="">Choose a category first</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span class="field-label"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clipboard"></use></svg> Description</span>
+                <textarea id="match-description" rows="4"
+                  placeholder="Colour, brand, size, marks, contents…"></textarea>
+              </label>
+
+              <div class="field">
+                <span class="field-label"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-image"></use></svg> Photo (optional)</span>
+                <select id="match-photo-source" aria-label="Add match photo">
+                  <option value="">Add photo…</option>
+                  <option value="camera">Camera</option>
+                  <option value="upload">Upload image</option>
+                </select>
+                <input id="match-photo" type="file" class="file-input-hidden"
+                  tabindex="-1" aria-hidden="true"
+                  accept="image/*,.jpg,.jpeg,.jpe,.jfif,.png,.apng,.webp,.gif,.bmp,.dib,.avif,.heic,.heif,.tif,.tiff,.ico,.cur,.jxl,.jp2,.j2k,.jpf,.jpx,.jpm,.psd,.tga,.raw,.cr2,.cr3,.nef,.nrw,.arw,.srf,.sr2,.dng,.orf,.rw2,.raf,.pef,.srw,.erf,.kdc,.dcr,.x3f,.svg">
+                <span class="hint">Take a live photo with Camera, or choose Upload image. JPG, JFIF, PNG, WEBP, GIF, BMP, AVIF, HEIC, TIFF, RAW, SVG and more · up to 8 MB</span>
+                <div id="match-photo-preview" class="file-preview hidden"></div>
+              </div>
+
+              <p id="match-offline" class="notice hidden">
+                Smart Match needs internet. You can still save reports offline.
+              </p>
+
+              <p class="form-error" id="match-error" role="alert"></p>
+
+              <button class="button primary" type="submit" id="match-submit">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-match"></use></svg>
+                Find matches
+              </button>
+              <p class="muted small">
+                Always check the item before handing it over.
+              </p>
+            </form>
+
+            <section class="card match-results">
+              <div class="card-head">
+                <h2>Possible matches</h2>
+                <span id="match-summary" class="muted small"></span>
+              </div>
+              <div id="match-results">
+                <p class="empty-copy">Add a photo or description, then press “Find matches”.</p>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- Personalise -->
+        <section id="view-settings" class="view hidden">
+          <div class="settings-hero card">
+            <span class="settings-hero-icon" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24"><use href="#i-settings"></use></svg>
+            </span>
+            <div>
+              <p class="eyebrow">YOUR WORKSPACE</p>
+              <h2>Make FindIT yours</h2>
+              <p class="muted">Theme, motion and app access — all on this device.</p>
+            </div>
+          </div>
+
+          <div class="settings-grid">
+            <article class="card settings-card">
+              <div class="settings-card-head">
+                <span class="settings-icon blue" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#i-sparkles"></use></svg></span>
+                <div>
+                  <h3>Appearance</h3>
+                  <p>Choose how FindIT looks and moves.</p>
+                </div>
+              </div>
+
+              <div class="setting-block">
+                <span class="setting-label">Theme</span>
+                <div class="theme-picker" role="radiogroup" aria-label="Colour theme">
+                  <label class="theme-choice">
+                    <input class="theme-input" type="radio" name="findit-theme" value="light">
+                    <span class="theme-tile">
+                      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sun"></use></svg>
+                      Light
+                    </span>
+                  </label>
+                  <label class="theme-choice">
+                    <input class="theme-input" type="radio" name="findit-theme" value="dark">
+                    <span class="theme-tile">
+                      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-moon"></use></svg>
+                      Dark
+                    </span>
+                  </label>
+                  <label class="theme-choice">
+                    <input class="theme-input" type="radio" name="findit-theme" value="system">
+                    <span class="theme-tile">
+                      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-monitor"></use></svg>
+                      System
+                    </span>
+                  </label>
+                </div>
+                <p class="setting-note">System follows your device appearance.</p>
+              </div>
+
+              <label class="switch-row" for="settings-motion">
+                <span class="switch-copy">
+                  <strong>Reduce motion</strong>
+                  <small>Turn off animations, hover lifts and scrolling effects.</small>
+                </span>
+                <input type="checkbox" id="settings-motion" class="switch-input">
+                <span class="switch" aria-hidden="true"></span>
+              </label>
+            </article>
+
+            <article class="card settings-card">
+              <div class="settings-card-head">
+                <span class="settings-icon purple" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#i-install"></use></svg></span>
+                <div>
+                  <h3>App access</h3>
+                  <p>Install FindIT or share it with a friend.</p>
+                </div>
+              </div>
+
+              <div class="access-list">
+                <button class="access-row" type="button" id="settings-install">
+                  <span class="access-icon blue" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#i-install"></use></svg></span>
+                  <span class="access-copy">
+                    <strong>Download app</strong>
+                    <small>Install FindIT on this device.</small>
+                  </span>
+                  <svg class="access-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+                </button>
+
+                <button class="access-row" type="button" id="settings-qr">
+                  <span class="access-icon purple" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#i-qr"></use></svg></span>
+                  <span class="access-copy">
+                    <strong>Get QR code</strong>
+                    <small>Scan it to open FindIT on another device.</small>
+                  </span>
+                  <svg class="access-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+                </button>
+
+                <button class="access-row" type="button" id="settings-copy-link">
+                  <span class="access-icon green" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#i-copy"></use></svg></span>
+                  <span class="access-copy">
+                    <strong>Copy app link</strong>
+                    <small>Copy this page's public URL to share.</small>
+                  </span>
+                  <svg class="access-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+                </button>
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Report details -->
+  <div id="detail-modal" class="modal hidden">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow" id="detail-eyebrow">Report details</p>
+          <h2 id="detail-title">Report details</h2>
+        </div>
+        <button class="icon-button" type="button" id="close-detail" aria-label="Close details">Close</button>
+      </div>
+      <div class="modal-body" id="detail-body"></div>
+    </div>
+  </div>
+
+  <!-- QR code -->
+  <div id="qr-modal" class="modal hidden">
+    <div class="modal-card small-card qr-card" role="dialog" aria-modal="true" aria-labelledby="qr-title">
+      <div class="modal-head">
+        <div class="modal-heading">
+          <span class="modal-badge" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24"><use href="#i-qr"></use></svg>
+          </span>
+          <div>
+            <p class="eyebrow">SHARE FINDIT</p>
+            <h2 id="qr-title">Scan to open</h2>
+          </div>
+        </div>
+        <button class="icon-button" type="button" id="qr-close" aria-label="Close QR code">Close</button>
+      </div>
+      <div class="modal-body qr-body">
+        <div class="qr-frame">
+          <canvas id="qr-canvas" width="480" height="480" aria-label="QR code for the FindIT link"></canvas>
+        </div>
+        <p class="qr-url" id="qr-url"></p>
+        <p class="muted small">Point a phone camera at the code to open FindIT.</p>
+        <div class="modal-actions">
+          <button class="button secondary" type="button" id="qr-copy">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"></use></svg>
+            Copy link
+          </button>
+          <button class="button primary" type="button" id="qr-download">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-install"></use></svg>
+            Download QR
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin sign in -->
+  <div id="admin-modal" class="modal hidden">
+    <div class="modal-card small-card admin-card" role="dialog" aria-modal="true" aria-labelledby="admin-title">
+      <div class="modal-head">
+        <div class="modal-heading">
+          <span class="modal-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/>
+              <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>
+            </svg>
+          </span>
+          <div>
+            <p class="eyebrow">ADMIN ACCESS</p>
+            <h2 id="admin-title">Sign in</h2>
+          </div>
+        </div>
+        <button class="icon-button" type="button" id="admin-close" aria-label="Close admin">Close</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted small" id="admin-help">
+          Sign in with the admin account to mark reports returned or delete them.
+        </p>
+
+        <form id="admin-form" class="admin-form">
+          <label class="field">
+            <span>Email</span>
+            <input id="admin-email" type="email" autocomplete="username"
+              autocapitalize="none" spellcheck="false" placeholder="admin@example.com">
+          </label>
+          <label class="field">
+            <span>Password</span>
+            <div class="password-wrap">
+              <input id="admin-password" type="password" autocomplete="current-password"
+                placeholder="Enter your password">
+              <button class="password-toggle" type="button" id="admin-password-toggle"
+                aria-label="Show password" aria-pressed="false">Show</button>
+            </div>
+          </label>
+          <p class="form-error" id="admin-error" role="alert"></p>
+          <button class="button primary admin-submit" type="submit" id="admin-login">Sign in</button>
+        </form>
+
+        <button class="button secondary admin-submit hidden" type="button" id="admin-logout">Sign out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mark my report returned -->
+  <div id="return-modal" class="modal hidden">
+    <div class="modal-card small-card" role="dialog" aria-modal="true" aria-labelledby="return-title">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow">RESOLVE REPORT</p>
+          <h2 id="return-title">Mark as returned</h2>
+        </div>
+        <button class="icon-button" type="button" id="return-close" aria-label="Close return dialog">Close</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted small">
+          Confirm the item has been returned to its owner. This counts towards
+          reuniting accuracy, even when Smart Match found no match. Reports
+          cannot be deleted by visitors. Only the device that filed this report
+          (or an admin) can mark it returned.
+        </p>
+
+        <p class="form-error" id="return-error" role="alert"></p>
+
+        <div class="modal-actions">
+          <button class="button ghost" type="button" id="return-cancel">Cancel</button>
+          <button class="button primary" type="button" id="return-confirm">Mark returned</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo preview -->
+  <div id="photo-modal" class="modal hidden">
+    <div class="modal-card small-card" role="dialog" aria-modal="true" aria-labelledby="photo-title">
+      <div class="modal-head">
+        <h2 id="photo-title">Private photo</h2>
+        <button class="icon-button" type="button" id="close-photo" aria-label="Close photo">Close</button>
+      </div>
+      <div class="modal-body">
+        <div id="private-photo-list" class="private-photo-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live camera -->
+  <div id="camera-modal" class="modal hidden">
+    <div class="modal-card camera-card" role="dialog" aria-modal="true" aria-labelledby="camera-title">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow">LIVE PHOTO</p>
+          <h2 id="camera-title">Take a photo</h2>
+        </div>
+        <button class="icon-button" type="button" id="camera-close" aria-label="Close camera">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="camera-stage">
+          <video id="camera-video" playsinline autoplay muted></video>
+          <img id="camera-shot" class="camera-shot hidden" alt="Captured photo preview">
+          <canvas id="camera-canvas" class="hidden"></canvas>
+          <div id="camera-placeholder" class="camera-placeholder">Starting camera…</div>
+        </div>
+
+        <p class="hint" id="camera-hint">
+          Allow camera access when your browser asks. Nothing is saved until
+          you press Use photo.
+        </p>
+        <p class="form-error" id="camera-error" role="alert"></p>
+
+        <div class="camera-actions" id="camera-actions-live">
+          <button class="button ghost" type="button" id="camera-upload">Upload image instead</button>
+          <button class="button primary" type="button" id="camera-capture" disabled>Capture photo</button>
+        </div>
+
+        <div class="camera-actions hidden" id="camera-actions-shot">
+          <button class="button ghost" type="button" id="camera-retry">Retake</button>
+          <button class="button primary" type="button" id="camera-use">Use photo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <p class="noscript">FindIT needs JavaScript to show reports and the report form.</p>
+  </noscript>
+
+  <script src="supabase.js"></script>
+  <script src="config.js"></script>
+  <script src="photo.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

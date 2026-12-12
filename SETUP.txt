@@ -1,0 +1,1115 @@
+================================================================
+  FindIT - Smart Recovery
+  COMPLETE SETUP AND HOSTING GUIDE
+================================================================
+
+This file walks you through everything from an empty browser to a
+live, installable lost-and-found website.
+
+Read it once from top to bottom before you start. You do not need
+to be a programmer. You only need to copy a few values and click
+a few buttons.
+
+Total time: about 20 to 30 minutes.
+
+What you will have at the end:
+
+  - a live HTTPS website on GitHub Pages
+  - a Supabase database with privacy rules
+  - an admin login that can delete reports and mark them returned
+  - working camera and photo upload
+  - an installable phone app (PWA)
+  - offline support for saved reports
+
+
+================================================================
+  CONTENTS
+================================================================
+
+  PART 0  - What you need
+  PART 1  - What is in this folder
+  PART 2  - Make a backup copy
+  PART 3  - Create the Supabase project
+  PART 4  - Run the main database file
+  PART 5  - Connect the website to Supabase
+  PART 6  - Create the admin account
+  PART 7  - Set up camera and photo storage
+  PART 8  - Preview the site on your computer
+  PART 9  - Test the main features
+  PART 10 - Put the website on GitHub Pages
+  PART 11 - Open and install it on a phone
+  PART 12 - How offline mode works
+  PART 13 - Publish updates later
+  PART 14 - Customise the site
+  PART 15 - Security and privacy rules
+  PART 16 - Troubleshooting
+  PART 17 - Final checklist
+
+
+================================================================
+  PART 0 - WHAT YOU NEED
+================================================================
+
+Required:
+
+  - A Windows, Mac or Linux computer.
+  - An internet connection.
+  - A modern browser: Chrome, Edge, Firefox or Safari.
+  - This complete folder.
+
+Free accounts:
+
+  - Supabase: https://supabase.com
+  - GitHub: https://github.com
+
+Optional:
+
+  - Python, for the local preview. Download it from:
+    https://www.python.org/downloads/
+    During installation, tick "Add Python to PATH".
+
+You do NOT need:
+
+  - Node.js
+  - npm
+  - a paid web host
+  - a build command
+  - a server of your own
+
+
+================================================================
+  PART 1 - WHAT IS IN THIS FOLDER
+================================================================
+
+Every file is in this one folder. There are no subfolders.
+Keep it that way when you upload it.
+
+  index.html                  Page layout and icon sprite
+  styles.css                  Colours, themes and responsive layout
+  app.js                      Main browser logic
+  photo.js                    Builds the small photo signature
+  config.js                   YOUR Supabase URL and anon key
+  supabase.js                 Supabase library (works offline)
+  supabase-database.sql       Main database and privacy rules
+  supabase-admin.sql          Makes one login an admin
+  supabase-camera.sql         Camera/photo storage buckets
+  manifest.webmanifest        Makes the app installable
+  sw.js                       Offline service worker
+  icon-192.png                App icon
+  icon-512.png                App icon
+  icon-maskable-512.png       Android maskable icon
+  apple-touch-icon.png        iPhone home-screen icon
+  favicon.ico                 Browser tab icon
+  favicon.svg                 Browser tab icon (modern browsers)
+  findit-logo.png             Full logo used by the PWA
+  findit-logo-mark.png        Small header mark
+  findit-logo-mark-light.png  Light-theme header mark
+  findit-logo-mark-dark.png   Dark-theme header mark
+  findit-logo-original.jpg    Original logo artwork (not used)
+  preview.bat                 Local preview with Python
+  start.bat                   Opens your live GitHub Pages site
+  .nojekyll                   Tells GitHub Pages to serve files as-is
+  README.md                   Short Markdown version of this guide
+  SETUP.txt                   This guide
+
+Important:
+
+  Do not rename index.html, app.js, styles.css, config.js or any
+  SQL file. The app expects these exact names.
+
+  Do not move images into an "images" folder. The flat structure
+  is intentional.
+
+
+================================================================
+  PART 2 - MAKE A BACKUP COPY
+================================================================
+
+Before editing anything:
+
+  1. Copy this entire folder.
+  2. Paste the copy somewhere safe, for example:
+     Documents\FindIT-Backup
+  3. Keep the original folder for editing and uploading.
+
+If something breaks later, you can compare or restore from the
+backup.
+
+Also note:
+
+  - config.js will contain your public Supabase key after setup.
+  - The key is safe to publish ONLY because the database rules
+    in supabase-database.sql protect the data.
+  - Never put the Supabase "service_role" or "secret" key in
+    config.js or anywhere in this website.
+
+
+================================================================
+  PART 3 - CREATE THE SUPABASE PROJECT
+================================================================
+
+Supabase stores the reports, handles Smart Match and keeps the
+photos.
+
+3.1  Create an account
+
+  1. Open https://supabase.com
+  2. Click "Start your project" or "Sign in".
+  3. Sign up with GitHub, Google or email.
+  4. Confirm your email if Supabase asks you to.
+
+3.2  Create a project
+
+  1. In the Supabase dashboard, click "New project".
+  2. Choose your organisation (the default is fine).
+  3. Project name: FindIT
+  4. Database password:
+     - Click "Generate a password" or type a strong password.
+     - COPY IT and save it somewhere safe.
+     - You normally do not need it for this website, but you
+       will need it if you ever connect to the database
+       directly.
+  5. Region: choose the one closest to your school, college or
+     city.
+  6. Plan: Free.
+  7. Click "Create new project".
+
+3.3  Wait
+
+  Supabase takes about 1 to 2 minutes to prepare the database.
+  Wait until the project dashboard finishes loading.
+
+If the project says "Paused" later:
+
+  - Free projects pause after about a week without use.
+  - Open the project and click "Restore" or "Resume".
+  - Then reload your website.
+
+
+================================================================
+  PART 4 - RUN THE MAIN DATABASE FILE
+================================================================
+
+This is file 1 of 3. Run it first.
+
+4.1  Open the SQL editor
+
+  1. In your Supabase project, look at the left menu.
+  2. Click "SQL Editor".
+  3. Click "New query".
+
+4.2  Copy the file
+
+  1. Open supabase-database.sql with Notepad.
+     On Windows: right-click the file -> Open with -> Notepad.
+  2. Press Ctrl+A to select everything.
+  3. Press Ctrl+C to copy.
+
+4.3  Run it
+
+  1. Click inside the big SQL editor box in Supabase.
+  2. Press Ctrl+V to paste.
+  3. Click the "Run" button.
+     In some versions it is a green play button.
+  4. Wait a few seconds.
+
+Expected result:
+
+  "Success. No rows returned"
+
+That message is normal. The file creates tables, not rows.
+
+4.4  What this file creates
+
+  - reports table
+  - report_events table
+  - admin_users table
+  - public_reports view (hides private Found details)
+  - is_admin() helper
+  - create_report() function
+  - resolve_report() function
+  - match_reports() function
+  - photo_similarity() function
+  - server_today() function
+  - lost-photos Storage bucket
+  - found-photos Storage bucket
+  - storage and database privacy policies
+
+4.5  If you see an error
+
+  - Make sure you copied the WHOLE file, from the first comment
+    line to the last line.
+  - Do not run only half of it.
+  - Read the first red error message.
+  - Common cause: the project is still starting. Wait and run
+    the whole file again.
+  - The file is written to be safe to run again.
+
+Do not continue until you see the success message.
+
+
+================================================================
+  PART 5 - CONNECT THE WEBSITE TO SUPABASE
+================================================================
+
+5.1  Find your project URL and anon key
+
+  1. In Supabase, open "Project Settings".
+     The gear icon is near the bottom of the left menu.
+  2. Open "API" or "API Keys".
+  3. Copy these two values:
+
+     Project URL
+       Example: https://abcd1234.supabase.co
+
+     anon public key
+       A long line starting with "eyJ..." in older projects,
+       or with "sb_publishable_" in newer projects.
+       Either one works.
+
+  Do NOT copy:
+
+    - service_role key
+    - secret key
+    - database password
+
+5.2  Edit config.js
+
+  1. Open config.js with Notepad.
+  2. Find these lines near the bottom:
+
+     window.FINDIT_CONFIG = {
+       supabaseUrl: "https://YOUR-PROJECT-REF.supabase.co",
+       supabaseAnonKey: "YOUR-SUPABASE-ANON-PUBLIC-KEY",
+       maxUploadMb: 8,
+       siteName: "FindIT",
+     };
+
+  3. Replace the URL inside the quotes with your Project URL.
+  4. Replace the key inside the quotes with your anon key.
+  5. Keep the quotes, commas and braces exactly as they are.
+  6. Save the file with Ctrl+S.
+
+Example of a finished file (fake values):
+
+  window.FINDIT_CONFIG = {
+    supabaseUrl: "https://abcd1234.supabase.co",
+    supabaseAnonKey: "eyJhbGciOi...your-long-key...",
+    maxUploadMb: 8,
+    siteName: "FindIT",
+  };
+
+5.3  Rules for editing config.js
+
+  - Use Notepad, Notepad++ or VS Code.
+  - Do not use Microsoft Word.
+  - Do not add curly quotes. Use straight quotes: "
+  - Do not remove the semicolon at the end.
+  - Do not add spaces inside the URL or key.
+  - The key is one long line. Do not insert line breaks.
+
+5.4  How to know it worked
+
+  Open the site in a browser.
+
+  If the page shows this banner:
+
+    "Add your Supabase URL and anon key in config.js to connect
+     the app."
+
+  then config.js is still a placeholder or cached.
+
+  If the banner is gone and the dashboard shows numbers, the
+  connection works.
+
+If you changed config.js and the old banner stays:
+
+  - Press Ctrl+F5 to hard refresh.
+  - Or open DevTools -> Application -> Service Workers ->
+    Unregister, then reload.
+  - The service worker is designed to fetch config.js from the
+    network first, but a hard refresh settles it immediately.
+
+
+================================================================
+  PART 6 - CREATE THE ADMIN ACCOUNT
+================================================================
+
+Regular visitors can create reports without signing in.
+Only an admin can:
+
+  - mark ANY report as returned
+  - delete a report
+  - export the full CSV report list
+  - open private Found photos
+
+This is file 2 of 3. Run it after the database file.
+
+6.1  Create the login in Supabase
+
+  1. Open "Authentication" in the left menu.
+  2. Open "Users".
+  3. Click "Add user" or "Create new user".
+  4. Enter an email address, for example:
+     admin@yourschool.edu
+  5. Enter a strong password.
+  6. If there is an "Auto confirm user" option, turn it on.
+  7. Create the user.
+
+6.2  Add that login to admin_users
+
+  1. Open supabase-admin.sql with Notepad.
+  2. Find this line:
+
+     where email = 'admin@example.com'
+
+  3. Replace admin@example.com with the email you just created.
+     Keep the single quotes.
+  4. Select all, copy.
+  5. In Supabase open SQL Editor -> New query.
+  6. Paste and click Run.
+
+Expected result:
+
+  The last query should list your email and user id.
+  If the list is empty, the email does not match the login.
+
+6.3  Sign in on the website
+
+  1. Open the website.
+  2. At the bottom of the sidebar click "Admin access".
+     On a phone, open the menu first if the sidebar is closed.
+  3. Enter the admin email and password.
+  4. Click "Sign in".
+
+If it says the account is signed in but not in admin_users:
+
+  - The email in supabase-admin.sql did not match.
+  - Create the user first, then run the file with the exact
+    email from Authentication -> Users.
+
+6.4  Sign out
+
+  Open "Admin access" again and click "Sign out".
+
+
+================================================================
+  PART 7 - SET UP CAMERA AND PHOTO STORAGE
+================================================================
+
+This is file 3 of 3. Run it after the database file.
+
+7.1  Run the file
+
+  1. Open supabase-camera.sql with Notepad.
+  2. Select all, copy.
+  3. In Supabase open SQL Editor -> New query.
+  4. Paste and click Run.
+  5. It is safe to run more than once.
+
+7.2  What it sets up
+
+  Bucket name    Read access              Upload access
+  ------------   ----------------------   -------------
+  lost-photos    everyone                 anyone
+  found-photos   signed-in admins only    anyone
+
+It also:
+
+  - enforces the 8 MB size limit
+  - accepts normal image MIME types
+  - accepts camera formats with unusual or empty MIME types,
+    such as JFIF, HEIC and some RAW files
+  - fixes the "new row violates row-level security policy"
+    error during uploads
+
+7.3  Camera rules
+
+  The live camera uses the browser camera API. It needs:
+
+  - HTTPS, or localhost for testing
+  - permission from the person using the site
+  - a device with a camera
+
+  GitHub Pages provides HTTPS automatically, so the camera works
+  on the live site.
+
+  If the camera is blocked or missing, the app falls back to
+  the normal image picker. "Upload image" always works.
+
+7.4  Photo rules in the app
+
+  - Maximum 5 photos per report.
+  - Maximum 8 MB per photo by default.
+  - Any common image format.
+  - A Found report REQUIRES at least one photo.
+  - A Lost report may have zero photos.
+  - Found photos are private and only an admin can open them.
+  - Lost photos are public because they appear on the report.
+
+If you change maxUploadMb in config.js:
+
+  The database also enforces 8 MB. To allow more than 8 MB you
+  must edit the size checks in supabase-database.sql and
+  supabase-camera.sql as well, then re-run both files.
+  The safest choice is to keep maxUploadMb at 8.
+
+
+================================================================
+  PART 8 - PREVIEW THE SITE ON YOUR COMPUTER
+================================================================
+
+8.1  The easy way
+
+  1. Double-click preview.bat.
+  2. A black window opens and starts Python's web server.
+  3. Your browser opens http://localhost:9000/
+  4. If it does not open, type that address yourself.
+  5. Press Ctrl+C in the black window to stop the server.
+
+Do not open index.html by double-clicking it. A file:// address
+can block the camera, the service worker and some browser APIs.
+Always use localhost for the preview.
+
+8.2  If Python is missing
+
+  Download Python from:
+  https://www.python.org/downloads/
+
+  During installation, tick "Add Python to PATH".
+  Close and reopen the black window, then try preview.bat again.
+
+8.3  Manual preview command
+
+  Open a terminal in this folder and run:
+
+    python -m http.server 9000 --bind 0.0.0.0
+
+  Then open:
+
+    http://localhost:9000/
+
+  Stop it with Ctrl+C.
+
+8.4  Camera during local testing
+
+  Browsers treat http://localhost as a secure context, so the
+  camera may work there. Some phones and browsers still require
+  HTTPS. If the camera does not start locally, test it on the
+  GitHub Pages address after Part 10.
+
+
+================================================================
+  PART 9 - TEST THE MAIN FEATURES
+================================================================
+
+Do these tests on localhost before publishing.
+
+9.1  Dashboard
+
+  - The setup banner should be gone.
+  - Open reports, Lost and Found counts should show numbers.
+  - The category donut and legend should appear.
+  - Each category should have its own colour.
+  - The light/dark theme switch should work.
+
+9.2  Create a Lost report
+
+  1. Click "New report".
+  2. Choose LOST.
+  3. Next.
+  4. Choose a category, for example Electronics.
+  5. Choose a subcategory.
+  6. Write a description with colour, brand or marks.
+  7. Next.
+  8. Fill in:
+     - Place where Lost/Found?
+     - Date lost/found
+     - Contact information
+  9. Add a photo if you want.
+ 10. Submit.
+
+The report should appear on the dashboard and in Reports.
+
+9.3  Create a Found report
+
+  Repeat the steps, but:
+
+  - choose FOUND
+  - add at least one photo, because it is required
+  - the location, exact date, photo and description stay private
+    from public visitors
+
+9.4  Test Smart Match
+
+  1. Open "Smart matching".
+  2. Choose the opposite type. For example, if you created a
+     Lost report, choose Found.
+  3. Upload a photo or write a description.
+  4. Run the match.
+  5. Possible matches appear with a score.
+
+Smart Match needs internet. It does not work offline.
+
+9.5  Test admin access
+
+  1. Sign in through "Admin access".
+  2. Open a report.
+  3. Try "Mark returned".
+  4. Try delete on a test report.
+  5. Sign out.
+
+Deleting a report does NOT delete its photo file from Storage.
+You can remove leftover files in Supabase -> Storage if needed.
+
+9.6  Clean up
+
+  Delete your test reports before sharing the site with real
+  users, unless you want them to stay as examples.
+
+
+================================================================
+  PART 10 - PUT THE WEBSITE ON GITHUB PAGES
+================================================================
+
+GitHub Pages gives you a free HTTPS address. The phone app,
+offline cache and camera all need HTTPS.
+
+10.1  Create a GitHub account
+
+  Go to https://github.com and sign up or sign in.
+
+10.2  Create a repository
+
+  1. Click the "+" button at the top right.
+  2. Click "New repository".
+  3. Repository name: FindIT-Website
+     You may choose another name, but then your address changes.
+  4. Visibility: Public.
+     GitHub Pages for private repositories may require a paid
+     plan, so Public is the simplest choice.
+  5. Do NOT add a README, .gitignore or licence if you are
+     uploading this folder; you already have all the files.
+  6. Click "Create repository".
+
+10.3  Upload the files
+
+  1. On the empty repository page click "uploading an existing
+     file" or "Add file" -> "Upload files".
+  2. Open this folder in File Explorer.
+  3. Select ALL files in the folder.
+     Do not select the folder itself.
+  4. Drag them into the GitHub upload page.
+     Alternatively click "choose your files" and select them.
+  5. Scroll down and click "Commit changes".
+
+Important:
+
+  - All files must be at the TOP LEVEL of the repository.
+  - Do not create an assets folder, icons folder or vendor folder.
+  - If you see a nested folder named FindIT-Website inside the
+    repository, the site will 404. Move the files up.
+
+10.4  Make sure .nojekyll is present
+
+  GitHub's file picker may hide dotfiles on some systems.
+
+  If you do not see .nojekyll in the repository:
+
+  1. Click "Add file" -> "Create new file".
+  2. Name it exactly: .nojekyll
+  3. Leave the file completely empty.
+  4. Click "Commit changes".
+
+  This file stops GitHub from running Jekyll and ignoring files.
+
+10.5  Turn on GitHub Pages
+
+  1. Open the repository's "Settings" tab.
+  2. In the left menu click "Pages".
+  3. Under "Build and deployment":
+     - Source: "Deploy from a branch"
+     - Branch: "main"
+     - Folder: "/ (root)"
+  4. Click "Save".
+  5. Wait 1 to 3 minutes. Refresh the page.
+
+Your address appears near the top of the Pages settings:
+
+  https://YOUR-USERNAME.github.io/FindIT-Website/
+
+If your repository has a different name, replace
+FindIT-Website with that name.
+
+10.6  Update start.bat
+
+  1. Open start.bat with Notepad.
+  2. Find:
+
+     set "SITE=https://YOUR-USERNAME.github.io/FindIT-Website/"
+
+  3. Replace it with your real address.
+  4. Save.
+
+Now double-clicking start.bat opens the live site.
+
+10.7  Test the live site
+
+  Open the address in a private/incognito window and check:
+
+  - the page loads over HTTPS
+  - the dashboard loads reports
+  - "New report" works
+  - camera or upload works
+  - admin sign-in works
+
+If you changed config.js after uploading, upload config.js again
+or edit it directly in GitHub, then hard refresh.
+
+10.8  Using Git instead of the website
+
+  If you have Git installed, you can publish from a terminal:
+
+    cd FindIT-Website
+    git init
+    git add .
+    git commit -m "FindIT website"
+    git branch -M main
+    git remote add origin https://github.com/YOUR-USERNAME/FindIT-Website.git
+    git push -u origin main
+
+  Then enable Pages as in step 10.5.
+
+
+================================================================
+  PART 11 - OPEN AND INSTALL IT ON A PHONE
+================================================================
+
+11.1  Open the site
+
+  Open your GitHub Pages address in Chrome (Android) or Safari
+  (iPhone).
+
+11.2  Android / Chrome
+
+  1. Open the browser menu (three dots).
+  2. Tap "Install app" or "Add to Home screen".
+  3. Confirm.
+
+11.3  iPhone / Safari
+
+  1. Tap the Share button.
+  2. Scroll and tap "Add to Home Screen".
+  3. Confirm.
+
+11.4  What you get
+
+  - The FindIT icon opens in its own app window.
+  - The interface uses the phone tab bar.
+  - The first visit needs internet.
+  - After that the app shell opens offline.
+
+The install button inside the app appears only when the browser
+supports installation and the site is served over HTTPS.
+
+
+================================================================
+  PART 12 - HOW OFFLINE MODE WORKS
+================================================================
+
+The service worker (sw.js) caches the app files.
+
+  - The last list of public reports is saved in browser storage.
+  - It still appears when the connection drops.
+  - A new report is stored in IndexedDB with its photo signature.
+  - When the internet returns, queued reports upload
+    automatically.
+  - A banner shows how many reports are waiting.
+
+Limits:
+
+  - Smart Match needs internet.
+  - Admin actions need internet.
+  - Offline data is per device and per browser.
+  - Phones do not share each other's offline queue.
+
+To clear the offline copy on a device:
+
+  Open "Personalise" (Settings) and use the option to clear the
+  saved offline copy. This does not delete server reports.
+
+
+================================================================
+  PART 13 - PUBLISH UPDATES LATER
+================================================================
+
+When you change any file:
+
+  1. Upload the changed file to GitHub, replacing the old one.
+     - Repository -> Add file -> Upload files
+     - Drag the file
+     - Commit changes
+  2. Wait for GitHub Pages to redeploy.
+  3. Open the site and hard refresh with Ctrl+F5.
+
+13.1  If the installed app shows an old version
+
+  Browsers keep the old service worker cache until it changes.
+
+  1. Open sw.js.
+  2. Find:
+
+     const CACHE_NAME = "findit-shell-v33";
+
+  3. Increase the number, for example:
+
+     const CACHE_NAME = "findit-shell-v34";
+
+  4. Save and upload sw.js.
+  5. Close and reopen the installed app.
+  6. If it still looks old, unregister the service worker once:
+     Chrome -> DevTools -> Application -> Service Workers ->
+     Unregister, then reload.
+
+Do this after every large update to HTML, CSS or JS.
+
+13.2  If you change config.js only
+
+  The service worker fetches config.js from the network first, so
+  a normal reload usually picks it up. If not, hard refresh.
+
+13.3  If you change the SQL files
+
+  Uploading a .sql file to GitHub does NOT run it.
+  You must paste and run it in Supabase SQL Editor.
+
+  Order for a fresh project:
+    1. supabase-database.sql
+    2. supabase-admin.sql
+    3. supabase-camera.sql
+
+
+================================================================
+  PART 14 - CUSTOMISE THE SITE
+================================================================
+
+14.1  Site name and browser tab
+
+  - index.html: change the <title> and meta description.
+  - manifest.webmanifest: change "name" and "short_name".
+  - README.md and SETUP.txt: optional documentation changes.
+
+14.2  Branding and logos
+
+  Replace these image files, keeping the same names:
+
+  - findit-logo-mark.png
+  - findit-logo-mark-light.png
+  - findit-logo-mark-dark.png
+  - findit-logo.png
+  - icon-192.png
+  - icon-512.png
+  - icon-maskable-512.png
+  - apple-touch-icon.png
+  - favicon.ico
+  - favicon.svg
+
+  Keep the same pixel sizes where possible:
+  - icons: 192x192, 512x512
+  - maskable icon: 512x512 with safe padding
+  - apple touch icon: 180x180 or larger square
+
+14.3  Category colours
+
+  Open styles.css and find the two blocks of --cat-* variables:
+
+  - one in the light theme near the top
+  - one in the dark theme further down
+
+  Each category has three values:
+
+    --cat-electronics: #E8590C;        main accent
+    --cat-electronics-tint: #FFE8D9;   tile background
+    --cat-electronics-ink: #B84208;    icon/text on the tile
+
+  Change all three in BOTH theme blocks if you want a different
+  colour. The wizard tiles, dashboard donut and legend all read
+  the same variables, so they update together automatically.
+
+14.4  Upload limit
+
+  Keep config.js maxUploadMb at 8 unless you also change the
+  database checks. See Part 7.4.
+
+14.5  Categories and subcategories
+
+  Advanced: the category lists and icons live in app.js.
+  - CATEGORIES
+  - SUBCATEGORIES
+  - CATEGORY_META
+  - CATEGORY_COLORS
+
+  If you add a category, also add matching --cat-* variables in
+  styles.css (both themes) and an icon symbol in index.html.
+  Keep the list names identical everywhere.
+
+14.6  Default theme
+
+  The app follows the device theme by default.
+  Users can override it in Personalise (Settings).
+
+
+================================================================
+  PART 15 - SECURITY AND PRIVACY RULES
+================================================================
+
+15.1  The anon key
+
+  The Supabase anon public key is designed to be visible in a
+  browser. It is safe ONLY because the SQL rules restrict what
+  it can do.
+
+  Never use the service_role or secret key in this website.
+  Anyone who finds it can bypass all privacy rules.
+
+15.2  Found reports
+
+  The browser reads from the public_reports view, not the raw
+  reports table.
+
+  For Found reports, the public view hides:
+
+  - location
+  - exact date
+  - photo
+  - description
+
+  It shows only category, subcategory, contact and status.
+
+  Found photos are in the private found-photos bucket.
+  Only a signed-in admin can open them.
+
+15.3  Smart Match
+
+  Matching runs inside Supabase. The browser sends only the
+  user's own photo signature and description. Private Found
+  details never reach the browser.
+
+  Smart Match is a helper, not proof of ownership. Always ask
+  for a description before handing an item over.
+
+15.4  Contact numbers
+
+  Contact numbers are public on the board so an owner can call.
+  Do not enter a number you are not willing to share.
+
+15.5  Admin account
+
+  - Use a strong, unique password.
+  - Do not share the admin login.
+  - Remove an admin with the optional DELETE query at the end of
+    supabase-admin.sql.
+
+15.6  Database backups
+
+  Supabase free projects include limited backups. For important
+  deployments, export your data regularly from the Supabase
+  dashboard or keep your own copy of reports.
+
+15.7  Deleting reports
+
+  Deleting a report row does not delete its uploaded photo file.
+  Remove unused files from Supabase -> Storage if you need to
+  free space or remove private images.
+
+
+================================================================
+  PART 16 - TROUBLESHOOTING
+================================================================
+
+PROBLEM: "Add your Supabase URL and anon key in config.js"
+
+  CAUSE: config.js still has placeholders, or the browser cached
+         the old copy.
+  FIX:
+    1. Open config.js and check both values.
+    2. Save the file.
+    3. Press Ctrl+F5.
+    4. If it persists, unregister the service worker and reload.
+
+PROBLEM: "Could not load reports"
+
+  CAUSE: SQL not run, wrong URL/key, or the Supabase project is
+         paused.
+  FIX:
+    1. Confirm supabase-database.sql ran successfully.
+    2. Confirm config.js has the Project URL and anon key.
+    3. Open Supabase and check the project is not paused.
+    4. Check the browser console for the exact error.
+
+PROBLEM: Reports work but the internet-date check fails
+
+  CAUSE: server_today() is missing from the database.
+  FIX:
+    Re-run supabase-database.sql. It creates server_today().
+
+PROBLEM: Admin sign-in works but actions stay locked
+
+  CAUSE: The account is not in admin_users.
+  FIX:
+    1. Confirm the user exists in Authentication -> Users.
+    2. Put the exact email into supabase-admin.sql.
+    3. Run it in SQL Editor.
+    4. Sign out and sign in again.
+
+PROBLEM: "new row violates row-level security policy" on upload
+
+  CAUSE: Storage bucket policies are missing or old.
+  FIX:
+    Run supabase-camera.sql in SQL Editor. It is safe to re-run.
+
+PROBLEM: Camera does not start
+
+  CAUSE: No HTTPS, permission denied, no camera, or the camera is
+         busy in another app.
+  FIX:
+    1. Use the GitHub Pages HTTPS address, or localhost.
+    2. Allow camera permission in the browser.
+    3. Close other apps using the camera.
+    4. Use "Upload image" instead.
+
+PROBLEM: Smart Match returns nothing
+
+  CAUSE: Not enough description/photo, wrong Lost/Found toggle, or
+         the opposite report is too new.
+  FIX:
+    1. Add colour, brand, size and marks.
+    2. Use a clearer photo.
+    3. Lost compares with Found, and Found with Lost.
+    4. Wait a moment and try again.
+    5. Confirm you are online.
+
+PROBLEM: The installed app shows an old version
+
+  FIX:
+    1. Bump CACHE_NAME in sw.js.
+    2. Upload sw.js.
+    3. Close and reopen the app.
+    4. Unregister the service worker if needed.
+
+PROBLEM: GitHub Pages shows 404
+
+  FIX:
+    1. Settings -> Pages: branch main, folder / (root).
+    2. index.html must be at the TOP LEVEL of the repository.
+    3. Wait a few minutes after the first deployment.
+    4. Make sure the repository is Public.
+    5. Make sure .nojekyll exists at the top level.
+
+PROBLEM: The page loads but styles or images are missing
+
+  CAUSE: A file was not uploaded, or files were put in a folder.
+  FIX:
+    1. Compare the repository file list with Part 1.
+    2. All files must be at the top level.
+    3. The names must match exactly, including capital letters.
+
+PROBLEM: Photos disappear after a while
+
+  CAUSE: Free Supabase projects can pause, and Storage has limits.
+  FIX:
+    1. Resume the project in Supabase.
+    2. Check Supabase -> Storage for the files.
+    3. Check the project usage and limits.
+
+PROBLEM: Admin can delete a report but the photo remains
+
+  This is expected. Delete the file from Supabase -> Storage
+  manually.
+
+PROBLEM: A report made offline is not appearing
+
+  FIX:
+    1. Reconnect to the internet.
+    2. Keep the app open for a moment while it uploads.
+    3. Look for the waiting-upload banner.
+    4. Check that the device has storage space.
+    5. Offline data is per device; another phone will not see it
+       until it uploads.
+
+PROBLEM: Camera works on the laptop but not on the phone
+
+  CAUSE: The phone is opening a plain http:// address, or the
+         browser is blocking the camera.
+  FIX:
+    Use the https:// GitHub Pages address, then allow camera
+    access when the browser asks.
+
+
+================================================================
+  PART 17 - FINAL CHECKLIST
+================================================================
+
+Supabase
+
+  [ ] Project created and not paused
+  [ ] supabase-database.sql ran with "Success. No rows returned"
+  [ ] Project URL copied
+  [ ] Anon public key copied
+  [ ] config.js edited and saved
+  [ ] Admin user created in Authentication -> Users
+  [ ] Email added to supabase-admin.sql and file run
+  [ ] supabase-camera.sql run
+  [ ] Admin sign-in tested
+  [ ] Camera/photo upload tested
+
+Local
+
+  [ ] preview.bat opens http://localhost:9000/
+  [ ] Setup banner is gone
+  [ ] Dashboard numbers and category chart appear
+  [ ] Lost report created
+  [ ] Found report created with a photo
+  [ ] Smart Match tested
+  [ ] Admin mark-returned and delete tested
+  [ ] Light and dark themes checked
+  [ ] Phone layout checked
+
+GitHub
+
+  [ ] Repository created
+  [ ] All files uploaded to the top level
+  [ ] .nojekyll present
+  [ ] Settings -> Pages enabled: main, / (root)
+  [ ] Live HTTPS address opens
+  [ ] start.bat updated with the live address
+  [ ] No 404 errors in the browser console
+
+Phone
+
+  [ ] Site opened in Chrome or Safari
+  [ ] App installed / added to home screen
+  [ ] Camera permission tested over HTTPS
+  [ ] A report submitted from the phone
+  [ ] Offline opening tested
+  [ ] Queued report uploaded after reconnecting
+
+Security
+
+  [ ] Never used the service_role or secret key
+  [ ] Admin password is strong
+  [ ] Test reports deleted
+  [ ] Found photos confirmed private
+  [ ] Backup copy of the project kept
+
+
+================================================================
+  DONE
+================================================================
+
+You now have a live, installable lost-and-found website.
+
+Keep these files together in one folder. When you change the
+project, repeat Part 13 to publish the update.
+
+For a shorter Markdown version, open README.md.
